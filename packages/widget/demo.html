@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Widget demo — existing website</title>
+  <style>body{font-family:system-ui;max-width:720px;margin:60px auto;padding:0 20px;color:#333}</style>
+</head>
+<body>
+  <h1>Acme Corp</h1>
+  <p>This page stands in for a client's existing website. The only change is the single script tag at the bottom.</p>
+  <p><button onclick="AIChatbot.ask('What services do you offer?')">Ask the bot from page code</button></p>
+
+  <!-- Replace data-bot-key with a bot's public key from the dashboard (Install tab). -->
+  <script src="http://localhost:4000/widget.js" data-bot-key="REPLACE_WITH_PUBLIC_KEY" defer></script>
+</body>
+</html>

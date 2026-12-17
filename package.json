@@ -1,0 +1,21 @@
+{
+  "name": "ai-chatbot-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/dashboard",
+    "packages/widget"
+  ],
+  "scripts": {
+    "dev": "npm run build:widget && concurrently -k -n api,dashboard -c blue,magenta \"npm run dev:api\" \"npm run dev:dashboard\"",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:dashboard": "npm run dev -w apps/dashboard",
+    "build:widget": "npm run build -w packages/widget",
+    "build": "npm run build -w packages/widget && npm run build -w apps/api && npm run build -w apps/dashboard",
+    "typecheck": "npm run typecheck -w apps/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}
