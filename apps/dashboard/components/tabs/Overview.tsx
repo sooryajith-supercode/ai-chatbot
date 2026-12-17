@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api, Bot } from '@/lib/api';
+import { SkBox, StatsSkeleton } from '@/components/Skeleton';
 
 interface Analytics {
   days: number;
@@ -23,6 +24,7 @@ export function Overview({ bot, goTo }: { bot: Bot; goTo: (t: any) => void }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setA(null);
     api<Analytics>(`/bots/${bot.id}/analytics?days=${days}`).then(setA).catch((e) => setError(e.message));
   }, [bot.id, days]);
 
@@ -38,7 +40,7 @@ export function Overview({ bot, goTo }: { bot: Bot; goTo: (t: any) => void }) {
     <div className="stack">
       {error && <div className="alert error">{error}</div>}
 
-      {steps.some((s) => !s.done) && (
+      {a && steps.some((s) => !s.done) && (
         <div className="card">
           <h2>Setup checklist</h2>
           {steps.map((s, i) => (
@@ -60,6 +62,12 @@ export function Overview({ bot, goTo }: { bot: Bot; goTo: (t: any) => void }) {
         </select>
       </div>
 
+      {!a && !error && (
+        <>
+          <StatsSkeleton />
+          <div className="card"><SkBox height={14} width={160} /><SkBox height={120} style={{ marginTop: 14 }} /></div>
+        </>
+      )}
       {a && (
         <>
           <div className="grid grid-4">

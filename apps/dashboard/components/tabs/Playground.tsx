@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { api, Bot, json } from '@/lib/api';
+import { Typing } from '@/components/Skeleton';
 
 interface Turn { role: 'user' | 'assistant'; content: string; answered?: boolean; sources?: { title: string; similarity: number }[]; latencyMs?: number }
 
@@ -61,7 +62,7 @@ export function Playground({ bot }: { bot: Bot }) {
             )}
           </div>
         ))}
-        {busy && <div className="bubble assistant muted">Thinking…</div>}
+        {busy && <Typing />}
         <div ref={endRef} />
       </div>
       <form onSubmit={send} className="row" style={{ marginTop: 12 }}>

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { api, Bot, json } from '@/lib/api';
 import { useRequireAuth } from '@/lib/useAuth';
 import { Shell } from '@/components/Shell';
-import { Skeleton } from '@/components/Skeleton';
+import { PageSkeleton, Skeleton } from '@/components/Skeleton';
 
 interface Workspace { id: string; name: string; role: string }
 
@@ -64,7 +64,7 @@ export default function Home() {
     }
   }
 
-  if (!ready) return null;
+  if (!ready) return <PageSkeleton />;
 
   return (
     <Shell email={session?.user.email} bots={bots}>

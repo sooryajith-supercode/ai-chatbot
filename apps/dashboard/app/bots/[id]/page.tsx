@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { api, Bot } from '@/lib/api';
 import { useRequireAuth } from '@/lib/useAuth';
 import { Shell } from '@/components/Shell';
+import { PageSkeleton, SkBox, Skeleton } from '@/components/Skeleton';
 import { Overview } from '@/components/tabs/Overview';
 import { Knowledge } from '@/components/tabs/Knowledge';
 import { AiSettings } from '@/components/tabs/AiSettings';
@@ -41,7 +42,7 @@ function BotPageInner() {
 
   useEffect(() => { if (ready) reload(); }, [ready, reload]);
 
-  if (!ready) return null;
+  if (!ready) return <PageSkeleton />;
 
   const go = (t: Tab) => router.replace(`/bots/${id}?tab=${t}`);
 
@@ -58,8 +59,17 @@ function BotPageInner() {
               <span className={`badge ${bot.is_active ? 'ready' : 'off'}`}>{bot.is_active ? 'Active' : 'Paused'}</span>
             </div>
           )}
+          {!bot && !error && (
+            <div aria-busy="true" aria-label="Loading"><SkBox height={24} width={180} /><SkBox height={12} width={240} style={{ marginTop: 10 }} /></div>
+          )}
         </header>
         {error && <div className="alert error" style={{ marginTop: 12 }}>{error}</div>}
+        {!bot && !error && (
+          <>
+            <div className="tabs" style={{ gap: 20, padding: '12px 4px' }}>{[70, 76, 70, 80, 66, 50].map((w, i) => <SkBox key={i} width={w} />)}</div>
+            <div className="card"><Skeleton rows={3} /></div>
+          </>
+        )}
         {bot && (
           <>
             <div className="tabs">

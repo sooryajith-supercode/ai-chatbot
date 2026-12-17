@@ -50,6 +50,11 @@ export function Shell({ email, bots: given, children }: { email?: string; bots?:
             {icons.bots}<span className="name">Chatbots</span>{bots && <span className="count">{bots.length}</span>}
           </Link>
           <Link href="/#new" className="tab-item">{icons.plus}<span className="name">New chatbot</span></Link>
+          {bots === null && (
+            <div aria-busy="true" aria-label="Loading">
+              {[75, 55].map((w, i) => <div key={i} className="sk-dark" style={{ width: `${w}%`, height: 12, margin: '14px 8px' }} />)}
+            </div>
+          )}
           {bots && bots.length > 0 && <div className="sb-label">Your chatbots</div>}
           {bots?.map((b) => (
             <Link key={b.id} href={`/bots/${b.id}`} className={`tab-item ${path === `/bots/${b.id}` ? 'active' : ''}`} title={b.name}>
