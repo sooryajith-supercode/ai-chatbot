@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { embed, resolveEmbedding, BotAiConfig } from '../ai/index.js';
 import { env } from '../env.js';
 import { chunkText } from '../lib/chunk.js';
@@ -181,25 +182,39 @@ export function sectionsToChunks(sections: Section[]): string[] {
  */
 const queue: string[] = [];
 const queued = new Set<string>();
-let running = false;
+let draining: Promise<void> | null = null;
 
 async function drain() {
-  if (running) return;
-  running = true;
-  try {
-    while (queue.length) {
-      const id = queue.shift()!;
-      queued.delete(id);
-      await ingestItem(id).catch((e) => console.error('[ingest] unexpected', e));
-    }
-  } finally {
-    running = false;
+  while (queue.length) {
+    const id = queue.shift()!;
+    queued.delete(id);
+    await ingestItem(id).catch((e) => console.error('[ingest] unexpected', e));
   }
 }
 
 export function queueIngest(itemId: string) {
-  if (queued.has(itemId)) return;
-  queued.add(itemId);
-  queue.push(itemId);
-  setImmediate(drain);
+  if (!queued.has(itemId)) {
+    queued.add(itemId);
+    queue.push(itemId);
+  }
+  if (!draining) draining = new Promise<void>((r) => setImmediate(r)).then(drain).finally(() => { draining = null; });
+  // On Vercel, keep this function alive after the response until the queue is done
+  // (bounded by maxDuration in vercel.json). Elsewhere this is a no-op.
+  waitUntil(draining);
+}
+
+/**
+ * Items left "pending"/"processing" for this long were cut off (e.g. a serverless
+ * function hit its time limit or a server restarted). Marks them so the dashboard
+ * offers "Sync now" instead of spinning forever. Chunks from the last good sync stay.
+ */
+export const STALE_SYNC_MINUTES = 15;
+export async function failStaleSyncs(botId: string) {
+  const cutoff = new Date(Date.now() - STALE_SYNC_MINUTES * 60_000).toISOString();
+  await db
+    .from('knowledge_items')
+    .update({ status: 'error', error: 'Indexing was interrupted before it finished. Click "Sync now" (or Re-index) to try again.' })
+    .eq('bot_id', botId)
+    .in('status', ['pending', 'processing'])
+    .lt('updated_at', cutoff);
 }

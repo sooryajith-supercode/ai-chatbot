@@ -10,14 +10,16 @@ import { assertFetchableUrl } from '../lib/fetchUrl.js';
 import { ah, HttpError } from '../lib/http.js';
 import { db, DOCUMENTS_BUCKET } from '../lib/supabase.js';
 import { assertWorkspaceMember, getBotForUser, requireUser } from '../middleware/auth.js';
-import { isSourceType, queueIngest } from '../services/ingest.js';
+import { failStaleSyncs, isSourceType, queueIngest } from '../services/ingest.js';
 import { SOURCE_TYPES } from '../services/sources.js';
 import { answerQuestion, BotForChat } from '../services/rag.js';
 
 export const admin = Router();
 admin.use(requireUser);
 
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
+// Vercel rejects request bodies over 4.5 MB before they reach the function.
+export const MAX_UPLOAD_MB = process.env.VERCEL ? 4 : 20;
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_MB * 1024 * 1024 } });
 
 // ---------------------------------------------------------------------
 // Helpers
@@ -248,6 +250,7 @@ function serializeItem(item: any) {
 
 admin.get('/bots/:botId/knowledge', ah(async (req, res) => {
   await getBotForUser(req.user!.id, req.params.botId, 'id');
+  await failStaleSyncs(req.params.botId);
   let q = db.from('knowledge_items').select(KNOWLEDGE_COLUMNS).eq('bot_id', req.params.botId).order('created_at', { ascending: false });
   if (typeof req.query.type === 'string') q = q.in('type', req.query.type.split(','));
   const { data, error } = await q;

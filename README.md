@@ -99,6 +99,16 @@ Page-side controls: `AIChatbot.open()`, `.close()`, `.ask("question")`, `.reset(
 | GET | `/v1/admin/bots/:botId/unanswered` · PATCH `/unanswered/:id` |
 | GET | `/v1/admin/bots/:botId/analytics?days=30` |
 
+## Deploying to Vercel
+Two Vercel projects from this repo:
+
+| Project | Root Directory | Environment variables |
+|---|---|---|
+| Dashboard | `apps/dashboard` (Next.js, auto-detected) | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL` (the API project's URL) |
+| API | `apps/api` (settings come from `apps/api/vercel.json`) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ENCRYPTION_KEY` (same as local, or saved AI keys can't be decrypted), `DASHBOARD_ORIGINS` (the dashboard URL), `PUBLIC_API_URL` (the API's own URL), `NODE_ENV=production` |
+
+On Vercel the API runs as one function (`apps/api/api/index.js` → the compiled Express app) and `widget.js` is a static file. Syncs continue after the response via `waitUntil`, up to `maxDuration` (300 s). A sync cut off by that limit is marked "interrupted" after 15 minutes, and its previous content keeps being used. Very large sitemaps may need lower *Max pages* or several sources. Document uploads are limited to 4 MB on Vercel (request body limit). Rate limiting is per instance.
+
 ## Website sources (instead of typing content in)
 Under **Knowledge → Website sources**, or when creating a chatbot, point the bot at the client's site. Mix them freely: e.g. an API for backend-driven products plus a sitemap for the static pages.
 

@@ -72,7 +72,8 @@ export async function embed(
   mode: 'document' | 'query' = 'document',
 ): Promise<number[][]> {
   // Indexing runs in the background and can wait out rate limits; a visitor's question can't.
-  const maxWaitMs = mode === 'document' ? 15 * 60_000 : 8_000;
+  // On Vercel a function runs for at most maxDuration (300 s), so keep waits well inside it.
+  const maxWaitMs = mode === 'query' ? 8_000 : process.env.VERCEL ? 150_000 : 15 * 60_000;
   const size = BATCH[provider];
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += size) {

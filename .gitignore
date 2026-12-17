@@ -5,3 +5,6 @@ dist/
 .env.local
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated on Vercel builds (copy of packages/widget/dist/widget.js)
+apps/api/public/
