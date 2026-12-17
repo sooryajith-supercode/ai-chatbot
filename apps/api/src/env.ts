@@ -3,7 +3,10 @@ import { z } from 'zod';
 
 const schema = z.object({
   PORT: z.coerce.number().default(4000),
-  PUBLIC_API_URL: z.string().default('http://localhost:4000'),
+  // Unset on Vercel → falls back to the project's production domain (see below).
+  PUBLIC_API_URL: z.string().default(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4000',
+  ),
   DASHBOARD_ORIGINS: z.string().default('http://localhost:3000'),
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(10),
@@ -26,4 +29,6 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
-export const dashboardOrigins = env.DASHBOARD_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
+env.PUBLIC_API_URL = env.PUBLIC_API_URL.trim().replace(/\/+$/, '');
+// Browsers send origins without a path or trailing slash; tolerate either when pasted from the address bar.
+export const dashboardOrigins = env.DASHBOARD_ORIGINS.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);

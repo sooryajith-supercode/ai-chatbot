@@ -18,6 +18,11 @@ app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
+// The API has no pages; say so instead of a bare 404 when someone opens its address.
+app.get('/', (_req, res) =>
+  res.json({ ok: true, service: 'AI Chatbot API', note: 'Open the dashboard to manage chatbots. Widget: /widget.js' }),
+);
+
 // Widget script, served from the API so the install snippet is one line.
 // (On Vercel the same file is served as a static asset from public/widget.js.)
 const here = path.dirname(fileURLToPath(import.meta.url));
