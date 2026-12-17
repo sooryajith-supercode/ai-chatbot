@@ -1,12 +1,13 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { api, Bot, json } from '@/lib/api';
+import { Skeleton } from '@/components/Skeleton';
 
 interface Question { id: string; question: string; status: string; created_at: string; conversation_id: string | null }
 
 export function Unanswered({ bot }: { bot: Bot }) {
   const [status, setStatus] = useState<'open' | 'resolved' | 'ignored'>('open');
-  const [items, setItems] = useState<Question[]>([]);
+  const [items, setItems] = useState<Question[] | null>(null);
   const [answering, setAnswering] = useState<string | null>(null);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +15,8 @@ export function Unanswered({ bot }: { bot: Bot }) {
   const load = useCallback(() => {
     api<Question[]>(`/bots/${bot.id}/unanswered?status=${status}`).then(setItems).catch((e) => setError(e.message));
   }, [bot.id, status]);
-  useEffect(load, [load]);
+  // Skeleton only when switching lists, not on every refresh after an action.
+  useEffect(() => { setItems(null); load(); }, [load]);
 
   async function setQStatus(id: string, s: string) {
     await api(`/unanswered/${id}`, { method: 'PATCH', body: json({ status: s }) }).catch((e) => setError(e.message));
@@ -49,8 +51,9 @@ export function Unanswered({ bot }: { bot: Bot }) {
         </div>
       </div>
       {error && <div className="alert error">{error}</div>}
-      {items.length === 0 && <p className="muted">Nothing here. 🎉</p>}
-      {items.map((q) => (
+      {items === null && !error && <Skeleton />}
+      {items?.length === 0 && <p className="muted">Nothing here. 🎉</p>}
+      {items?.map((q) => (
         <div key={q.id} className="list-row">
           <div className="row between">
             <strong style={{ flex: 1 }}>{q.question}</strong>

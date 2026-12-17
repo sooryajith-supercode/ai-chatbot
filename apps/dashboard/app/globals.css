@@ -209,3 +209,34 @@ pre.code { background: var(--ink); color: var(--surface); padding: 12px 14px; bo
   .sidebar { position: static; height: auto; }
   .page, .container { padding: 0 18px 36px; }
 }
+
+/* Loading placeholders */
+.skeleton { display: grid; }
+.sk-row { padding: 12px 0; border-bottom: 1px solid var(--line-soft); display: grid; gap: 8px; }
+.sk-row:last-child { border-bottom: 0; }
+.sk-line { height: 12px; border-radius: 4px; background: var(--hover); animation: sk-pulse 1.2s ease-in-out infinite; }
+.sk-line.short { width: 28%; height: 10px; }
+@keyframes sk-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sk-line { animation: none; } }
+
+/* ---------- Press feedback: every clickable control visibly reacts ---------- */
+.btn, .tab, .pill, .tab-item, .sb-foot button, .botrow {
+  transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s, transform .08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active:not(:disabled) { transform: scale(.97); background: var(--seg); border-color: var(--ink); }
+.btn.primary:active:not(:disabled) { background: #3a3a3a; border-color: #3a3a3a; }
+.btn.quiet:active:not(:disabled) { background: var(--hover); border-color: transparent; }
+.btn.primary:hover:not(:disabled) { box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.pill:hover:not(.active) { color: var(--ink); background: rgba(0, 0, 0, .05); }
+.pill:active { transform: scale(.96); }
+.tab:hover:not(.active) { border-bottom-color: var(--ctl-line); }
+.tab:active { color: var(--ink); background: var(--hover); }
+.tab-item:active, .sb-foot button:active { background: var(--sb-active); transform: scale(.98); }
+.botrow:active { background: var(--seg); }
+input.switch:active::after { width: 22px; }
+input.switch:checked:active::after { transform: translateX(12px); }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tab, .pill, .tab-item, .sb-foot button, .botrow { transition: none; }
+  .btn:active:not(:disabled), .pill:active, .tab-item:active, .sb-foot button:active { transform: none; }
+}

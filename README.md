@@ -59,7 +59,7 @@ cp .env.example .env.local  # Supabase URL + anon key, API URL
 ```bash
 npm install                 # from the repo root (npm workspaces)
 npm run build:widget
-npm run dev                 # API on :4000 + dashboard on :3000 (or run dev:api / dev:dashboard separately)
+npm run dev                 # API on :4000 + dashboard on :3005 (or run dev:api / dev:dashboard separately)
 ```
 
 Sign up → create a chatbot → **AI settings** (add key) → **Knowledge** (add info/FAQs/PDFs) → **Test chat** → **Install** (copy the snippet).

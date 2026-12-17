@@ -7,7 +7,7 @@ const schema = z.object({
   PUBLIC_API_URL: z.string().default(
     process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4000',
   ),
-  DASHBOARD_ORIGINS: z.string().default('http://localhost:3000'),
+  DASHBOARD_ORIGINS: z.string().default('http://localhost:3005,http://localhost:3000'),
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(10),
   ENCRYPTION_KEY: z

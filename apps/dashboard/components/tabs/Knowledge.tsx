@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Skeleton } from '@/components/Skeleton';
 import { api, Bot, json, KnowledgeItem, KnowledgeType, SOURCE_TYPES, SourceType } from '@/lib/api';
 import { SOURCE_LABEL, SourceForm } from './SourceForm';
 
@@ -31,7 +32,7 @@ function syncSummary(i: KnowledgeItem): string | null {
 
 export function Knowledge({ bot }: { bot: Bot }) {
   const [section, setSection] = useState<Section>('sources');
-  const [items, setItems] = useState<KnowledgeItem[]>([]);
+  const [items, setItems] = useState<KnowledgeItem[] | null>(null);
   const [editing, setEditing] = useState<KnowledgeItem | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,11 +41,11 @@ export function Knowledge({ bot }: { bot: Bot }) {
     catch (e: any) { setError(e.message); }
   }, [bot.id, section]);
 
-  useEffect(() => { setEditing(null); load(); }, [load]);
+  useEffect(() => { setEditing(null); setItems(null); load(); }, [load]);
 
   // Poll while anything is still being indexed.
   useEffect(() => {
-    if (!items.some((i) => i.status === 'pending' || i.status === 'processing')) return;
+    if (!items?.some((i) => i.status === 'pending' || i.status === 'processing')) return;
     const t = setTimeout(load, 2500);
     return () => clearTimeout(t);
   }, [items, load]);
@@ -86,9 +87,13 @@ export function Knowledge({ bot }: { bot: Bot }) {
         </div>
 
         <div className="card">
-          <h3>{items.length} item{items.length === 1 ? '' : 's'}</h3>
-          {items.length === 0 && <p className="muted">Nothing here yet.</p>}
-          {items.map((i) => (
+          {items === null ? (
+            <>{error ? <p className="muted">Couldn't load this list.</p> : <Skeleton />}</>
+          ) : (
+            <h3>{items.length} item{items.length === 1 ? '' : 's'}</h3>
+          )}
+          {items?.length === 0 && <p className="muted">Nothing here yet.</p>}
+          {items?.map((i) => (
             <div key={i.id} className="list-row">
               <div className="row between">
                 <strong style={{ flex: 1 }}>{i.title}</strong>

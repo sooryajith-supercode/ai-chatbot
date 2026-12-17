@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api, Bot, json } from '@/lib/api';
 import { useRequireAuth } from '@/lib/useAuth';
 import { Shell } from '@/components/Shell';
+import { Skeleton } from '@/components/Skeleton';
 
 interface Workspace { id: string; name: string; role: string }
 
@@ -73,6 +74,7 @@ export default function Home() {
         </header>
         {error && <div className="alert error">{error}</div>}
 
+        {bots === null && !error && <div className="botlist" style={{ padding: '0 16px' }}><Skeleton rows={2} /></div>}
         {bots && bots.length > 0 && (
           <div className="botlist">
             {bots.map((b) => (
